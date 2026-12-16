@@ -49,7 +49,8 @@
 #ifdef BINDER_OPLUS_CAMERA_VM_SIZES
 // OPlus camera: mirror the OxygenOS libbinder mapping sizes. Camera results carry large
 // vendor metadata (several hundred KB) that does not fit the 512 KB oneway budget of the
-// AOSP 1 MB mapping, and cameraserver relays the biggest payloads.
+// AOSP 1 MB mapping, and cameraserver and com.oplus.camera relay the biggest payloads
+// (e.g. ~1.87 MB IOfflineCameraCallback results).
 static size_t binderVmSize() {
     static const size_t size = [] {
         size_t megabytes = 2;
@@ -60,7 +61,8 @@ static size_t binderVmSize() {
             close(fd);
             if (len > 0) {
                 cmdline[len] = '\0';
-                if (strstr(cmdline, "cameraserver") != nullptr) {
+                if (strstr(cmdline, "cameraserver") != nullptr ||
+                    strstr(cmdline, "com.oplus.camera") != nullptr) {
                     megabytes = 4;
                 } else if (strstr(cmdline, "binderLibTest") != nullptr) {
                     megabytes = 1;
